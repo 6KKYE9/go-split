@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 func TestSplitByLines(t *testing.T) {
 	lines := []string{"1", "2", "3", "4", "5"}
@@ -18,5 +22,21 @@ func TestSplitByLinesZero(t *testing.T) {
 	got := splitByLines(lines, 0)
 	if len(got) != 1 || len(got[0]) != 2 {
 		t.Fatalf("per<=0 应整块返回: %#v", got)
+	}
+}
+
+func TestSplitByBytes(t *testing.T) {
+	dir := t.TempDir()
+	in := filepath.Join(dir, "big.bin")
+	os.WriteFile(in, []byte("0123456789"), 0644)
+	total, n, err := splitByBytes([]string{in}, 4, filepath.Join(dir, "part"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if total != 10 {
+		t.Fatalf("总字节应为 10，实际 %d", total)
+	}
+	if n != 3 { // 4+4+2
+		t.Fatalf("应拆成 3 块，实际 %d", n)
 	}
 }
