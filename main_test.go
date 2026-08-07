@@ -29,7 +29,7 @@ func TestSplitByBytes(t *testing.T) {
 	dir := t.TempDir()
 	in := filepath.Join(dir, "big.bin")
 	os.WriteFile(in, []byte("0123456789"), 0644)
-	total, n, err := splitByBytes([]string{in}, 4, filepath.Join(dir, "part"))
+	total, n, err := splitByBytes([]string{in}, 4, filepath.Join(dir, "part"), "bin")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -38,5 +38,24 @@ func TestSplitByBytes(t *testing.T) {
 	}
 	if n != 3 { // 4+4+2
 		t.Fatalf("应拆成 3 块，实际 %d", n)
+	}
+}
+
+func TestSplitByBytesSuffix(t *testing.T) {
+	// 自定义扩展名应体现在输出文件名上
+	dir := t.TempDir()
+	in := filepath.Join(dir, "big.bin")
+	os.WriteFile(in, []byte("0123"), 0644)
+	_, n, err := splitByBytes([]string{in}, 2, filepath.Join(dir, "x"), "chunk")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n != 2 {
+		t.Fatalf("应拆成 2 块，实际 %d", n)
+	}
+	// 验证文件名带自定义后缀
+	want := filepath.Join(dir, "x_001.chunk")
+	if _, err := os.Stat(want); err != nil {
+		t.Fatalf("应生成 %s: %v", want, err)
 	}
 }
